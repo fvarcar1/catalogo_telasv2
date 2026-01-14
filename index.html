@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Catálogo de Telas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>🧵 Tejidos Fali y Conchi</h1>
+    <p>Calle Madrid, 67 · 41300 San José de la Rinconada · ☎ 625 865 470</p>
+</header>
+
+<section class="panel">
+    <input type="file" id="fotos" accept="image/*" multiple>
+    <button onclick="guardarVariasTelas()">➕ Añadir telas</button>
+    <p id="estado" class="estado"></p>
+</section>
+
+<section class="panel filtros">
+    <input type="text" id="filtroCodigo" placeholder="🔍 Buscar por código" oninput="aplicarFiltros()">
+    
+    <select id="filtroColor" onchange="aplicarFiltros()">
+        <option value="">🎨 Todos los colores</option>
+    </select>
+    <button onclick="añadirColor()">➕ Nuevo color</button>
+
+    <select id="filtroPatron" onchange="aplicarFiltros()">
+        <option value="">🧶 Todos los patrones</option>
+    </select>
+    <button onclick="añadirPatron()">➕ Nuevo patrón</button>
+
+    <button onclick="añadirTodosAlCatalogo()">➕ Añadir filtrados al catálogo</button>
+    <button onclick="mostrarPopupCatalogo()">👁 Ver catálogo antes de exportar</button>
+</section>
+
+<section id="catalogo"></section>
+
+<!-- POPUP CATALOGO -->
+<div id="popupCatalogo" class="popup">
+    <div class="popup-content">
+        <span class="close" onclick="cerrarPopup()">&times;</span>
+        <h2>📖 Catálogo personalizado</h2>
+        <div id="catalogoPersonalizado" class="visorPopup"></div>
+        <button onclick="exportarPDFCatalogo()">📄 Exportar PDF</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
