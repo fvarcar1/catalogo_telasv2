@@ -65,7 +65,7 @@ function guardarVariasTelas() {
             detectarColor(reader.result, color => {
                 detectarPatron(reader.result, patron => {
                     try {
-                        const codigo = `TEL-${color.slice(0,3).toUpperCase()}-${patron.slice(0,3).toUpperCase()}-${Date.now()}`;
+                        const codigo = generarCodigoUnico(color, patron);
                         telas.push({codigo,color,patron,imagen:reader.result});
                     } catch(e) {
                         console.error("Error guardando tela:",e);
@@ -85,6 +85,28 @@ function guardarVariasTelas() {
         reader.onerror = () => { estado.textContent = `❌ Error leyendo: ${file.name}`; }
         reader.readAsDataURL(file);
     });
+}
+
+// =====================================
+// FUNCION PARA GENERAR CODIGO UNICO
+// =====================================
+function generarCodigoUnico(color, patron){
+    color = color.slice(0,3).toUpperCase();
+    patron = patron.slice(0,3).toUpperCase();
+
+    // Busca todos los códigos existentes con mismo color-patron
+    let existentes = telas
+        .map(t => t.codigo)
+        .filter(c => c.startsWith(`${color}-${patron}-`));
+
+    let numero = 1;
+    if(existentes.length>0){
+        // Saca el número más alto +1
+        const numeros = existentes.map(c => parseInt(c.split("-")[2]));
+        numero = Math.max(...numeros)+1;
+    }
+
+    return `${color}-${patron}-${numero}`;
 }
 
 // =====================================
@@ -165,11 +187,11 @@ function mostrarCatalogo(){
             <img src="${t.imagen}">
             <strong>${t.codigo}</strong>
 
-            <select onchange="cambiarColor(${i},this.value)">
+            <select onchange="actualizarColor(${i},this.value)">
                 ${colores.map(c=>`<option ${t.color===c?"selected":""}>${c}</option>`)}
             </select>
 
-            <select onchange="cambiarPatron(${i},this.value)">
+            <select onchange="actualizarPatron(${i},this.value)">
                 ${patrones.map(p=>`<option ${t.patron===p?"selected":""}>${p}</option>`)}
             </select>
 
@@ -180,10 +202,19 @@ function mostrarCatalogo(){
 }
 
 // =====================================
-// CAMBIAR COLOR / PATRÓN
+// ACTUALIZAR COLOR / PATRON Y CÓDIGO DINÁMICO
 // =====================================
-function cambiarColor(i,v){ telasFiltradas[i].color=v; guardar(); }
-function cambiarPatron(i,v){ telasFiltradas[i].patron=v; guardar(); }
+function actualizarColor(i,nuevoColor){
+    telasFiltradas[i].color = nuevoColor;
+    telasFiltradas[i].codigo = generarCodigoUnico(telasFiltradas[i].color, telasFiltradas[i].patron);
+    guardar();
+}
+
+function actualizarPatron(i,nuevoPatron){
+    telasFiltradas[i].patron = nuevoPatron;
+    telasFiltradas[i].codigo = generarCodigoUnico(telasFiltradas[i].color, telasFiltradas[i].patron);
+    guardar();
+}
 
 // =====================================
 // BORRAR TELAS
@@ -255,7 +286,7 @@ function exportarPDFCatalogo(){
 
     pdf.setFont("helvetica","bold");
     pdf.setFontSize(20);
-    pdf.text(" Tejidos Fali y Conchi",margen,y); y+=8;
+    pdf.text("🧵 Tejidos Fali y Conchi",margen,y); y+=8;
     pdf.setFont("helvetica","normal");
     pdf.setFontSize(11);
     pdf.text("Calle Madrid, 67 - 41300 San José de la Rinconada",margen,y); y+=5;
@@ -288,3 +319,5 @@ function exportarPDFCatalogo(){
 // INICIO
 // =====================================
 aplicarFiltros();
+
+
